@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Image To ICO Pro - Convert PNG, JPG, JPEG, WEBP images to ICO and PNG formats in multiple sizes. Free online converter with batch processing, drag & drop, and ZIP download.">
+    <meta name="keywords" content="image to ico, ico converter, png to ico, favicon generator, icon converter, batch ico converter, online ico maker">
+    <meta name="author" content="Image To ICO Pro">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Image To ICO Pro - Free Online Icon Converter">
+    <meta property="og:description" content="Convert images to ICO and PNG in multiple sizes. Drag & drop, batch processing, ZIP download. Works offline.">
+    <meta property="og:type" content="website">
+    <title>Image To ICO Pro - Icon Converter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #0F172A;
+            --bg-secondary: #0a0f1c;
+            --card: #1E293B;
+            --card-hover: #253348;
+            --card-border: rgba(255, 255, 255, 0.06);
+            --accent: #3B82F6;
+            --accent-hover: #2563EB;
+            --accent-glow: rgba(59, 130, 246, 0.3);
+            --text: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --success: #22C55E;
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --warning: #F59E0B;
+            --warning-bg: rgba(245, 158, 11, 0.15);
+            --error: #EF4444;
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --input-bg: rgba(15, 23, 42, 0.8);
+            --overlay: rgba(0, 0, 0, 0.6);
+            --scrollbar-thumb: #334155;
+            --scrollbar-track: #1E293B;
+            --toast-bg: #1E293B;
+            --toast-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+            --progress-bg: #334155;
+            --badge-bg: rgba(59, 130, 246, 0.2);
+            --badge-text: #60A5FA;
+            --divider: rgba(255, 255, 255, 0.06);
+            --icon-btn-bg: rgba(255, 255, 255, 0.05);
+            --icon-btn-hover: rgba(255, 255, 255, 0.12);
+            --tag-bg: rgba(255, 255, 255, 0.04);
+        }
+
+        [data-theme="light"] {
+            --bg: #F1F5F9;
+            --bg-secondary: #E2E8F0;
+            --card: #FFFFFF;
+            --card-hover: #F8FAFC;
+            --card-border: rgba(0, 0, 0, 0.08);
+            --accent: #3B82F6;
+            --accent-hover: #2563EB;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --text: #1E293B;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --success: #16A34A;
+            --success-bg: rgba(22, 163, 74, 0.1);
+            --warning: #D97706;
+            --warning-bg: rgba(217, 119, 6, 0.1);
+            --error: #DC2626;
+            --error-bg: rgba(220, 38, 38, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --input-bg: rgba(241, 245, 249, 0.9);
+            --overlay: rgba(0, 0, 0, 0.3);
+            --scrollbar-thumb: #CBD5E1;
+            --scrollbar-track: #F1F5F9;
+            --toast-bg: #FFFFFF;
+            --toast-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+            --progress-bg: #E2E8F0;
+            --badge-bg: rgba(59, 130, 246, 0.1);
+            --badge-text: #3B82F6;
+            --divider: rgba(0, 0, 0, 0.06);
+            --icon-btn-bg: rgba(0, 0, 0, 0.04);
+            --icon-btn-hover: rgba(0, 0, 0, 0.1);
+            --tag-bg: rgba(0, 0, 0, 0.03);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Progress Bar */
+        #progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            z-index: 10000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #progress-bar-container.active {
+            opacity: 1;
+        }
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #60A5FA, var(--accent));
+            background-size: 200% 100%;
+            width: 0%;
+            border-radius: 0 2px 2px 0;
+            transition: width 0.15s ease;
+            animation: progressShimmer 1.5s linear infinite;
+        }
+        @keyframes progressShimmer {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Toast Container */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            max-width: 420px;
+            width: calc(100% - 40px);
+        }
+        .toast {
+            background: var(--toast-bg);
+            color: var(--text);
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: var(--toast-shadow);
+            border: 1px solid var(--card-border);
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .toast.removing {
+            animation: toastSlideOut 0.35s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+        }
+        .toast-icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .toast.success .toast-icon {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+        .toast.error .toast-icon {
+            background: var(--error-bg);
+            color: var(--error);
+        }
+        .toast.warning .toast-icon {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+        .toast.info .toast-icon {
+            background: var(--badge-bg);
+            color: var(--badge-text);
+        }
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes toastSlideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 24px 40px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--glass-shadow);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+        .app-logo .logo-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), #8B5CF6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: var(--input-bg);
+            border-radius: 28px;
+            border: 2px solid var(--card-border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            padding: 2px;
+        }
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+            border-radius: 28px;
+        }
+        .theme-toggle .toggle-knob {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        [data-theme="light"] .theme-toggle .toggle-knob {
+            transform: translateX(24px);
+        }
+        .theme-toggle .toggle-icon {
+            position: absolute;
+            font-size: 13px;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .theme-toggle .icon-sun {
+            left: 6px;
+            opacity: 0;
+        }
+        .theme-toggle .icon-moon {
+            right: 6px;
+            opacity: 1;
+        }
+        [data-theme="light"] .theme-toggle .icon-sun {
+            opacity: 1;
+        }
+        [data-theme="light"] .theme-toggle .icon-moon {
+            opacity: 0;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+        .btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+            border-radius: 10px;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+        .btn-secondary {
+            background: var(--icon-btn-bg);
+            color: var(--text);
+            border: 1px solid var(--card-border);
+        }
+        .btn-secondary:hover {
+            background: var(--icon-btn-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
+        }
+        .btn-success:hover {
+            background: #16A34A;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+        }
+        .btn-danger {
+            background: var(--error);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #DC2626;
+            transform: translateY(-2px);
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+            gap: 5px;
+        }
+        .btn-xs {
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            border-radius: 6px;
+            gap: 3px;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+            filter: grayscale(30%);
+        }
+        .btn .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+        .btn.loading .spinner {
+            display: inline-block;
+        }
+        .btn.loading .btn-text {
+            opacity: 0.7;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Upload Section */
+        .upload-section {
+            margin-bottom: 24px;
+        }
+        .upload-area {
+            background: var(--glass-bg);
+            border: 2px dashed var(--card-border);
+            border-radius: 20px;
+            padding: 48px 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 22px;
+            padding: 2px;
+            background: transparent;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            transition: background 0.35s ease;
+            pointer-events: none;
+        }
+        .upload-area:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+        }
+        .upload-area.drag-over {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 20px var(--accent-glow), 0 16px 48px rgba(0, 0, 0, 0.5);
+            transform: scale(1.01);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        .upload-area.drag-over::before {
+            background: linear-gradient(135deg, var(--accent), #8B5CF6, var(--accent));
+        }
+        .upload-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+        .upload-area.drag-over .upload-icon {
+            transform: scale(1.2);
+            animation: bounce 0.6s ease;
+        }
+        @keyframes bounce {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            40% {
+                transform: scale(1.25);
+            }
+            60% {
+                transform: scale(0.9);
+            }
+            80% {
+                transform: scale(1.05);
+            }
+        }
+        .upload-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+        .upload-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .upload-formats {
+            display: inline-flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .format-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: var(--tag-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            letter-spacing: 0.03em;
+        }
+        #file-input {
+            display: none;
+        }
+
+        /* Image List (Batch) */
+        .image-list-section {
+            margin-bottom: 20px;
+            display: none;
+        }
+        .image-list-section.visible {
+            display: block;
+        }
+        .image-list-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px 4px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            flex-wrap: nowrap;
+        }
+        .image-thumb {
+            flex-shrink: 0;
+            width: 72px;
+            height: 72px;
+            border-radius: 12px;
+            border: 2px solid var(--card-border);
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.25s ease;
+            background: var(--card);
+        }
+        .image-thumb:hover {
+            border-color: var(--text-muted);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        .image-thumb.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 6px var(--accent-glow);
+            z-index: 2;
+        }
+        .image-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .image-thumb .thumb-remove {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--error);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 3;
+            line-height: 1;
+        }
+        .image-thumb:hover .thumb-remove {
+            opacity: 1;
+        }
+        .batch-count {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        /* Image Info */
+        .image-info-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--glass-shadow);
+            display: none;
+            transition: all 0.3s ease;
+        }
+        .image-info-card.visible {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .info-preview-img {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--card-border);
+            flex-shrink: 0;
+            background: var(--input-bg);
+        }
+        .info-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            flex: 1;
+            min-width: 200px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .info-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .info-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            word-break: break-all;
+            max-width: 200px;
+        }
+        .info-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        /* Sizes Grid */
+        .sizes-section {
+            display: none;
+        }
+        .sizes-section.visible {
+            display: block;
+        }
+        .sizes-section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sizes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .size-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--glass-shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .size-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .size-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+        .size-preview-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--input-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--card-border);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .size-preview-wrapper img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            image-rendering: auto;
+            display: block;
+        }
+        .size-preview-wrapper.checkerboard {
+            background-image:
+                linear-gradient(45deg, rgba(128, 128, 128, 0.2) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(128, 128, 128, 0.2) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.2) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.2) 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        }
+        .size-card-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 16px 0;
+            align-items: center;
+            justify-content: center;
+        }
+        .action-bar .btn {
+            flex-shrink: 0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            display: none;
+        }
+        .empty-state.visible {
+            display: block;
+        }
+        .empty-state-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sizes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            .size-card {
+                padding: 12px;
+                gap: 8px;
+            }
+            .size-preview-wrapper {
+                width: 60px;
+                height: 60px;
+            }
+            .size-label {
+                font-size: 0.8rem;
+            }
+            .app-container {
+                padding: 14px 12px 30px;
+            }
+            .upload-area {
+                padding: 32px 20px;
+            }
+        }
+        @media (max-width: 768px) {
+            .sizes-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .size-card {
+                padding: 10px;
+                gap: 6px;
+                border-radius: 10px;
+            }
+            .size-preview-wrapper {
+                width: 50px;
+                height: 50px;
+                border-radius: 8px;
+            }
+            .size-label {
+                font-size: 0.75rem;
+            }
+            .size-card-buttons {
+                gap: 4px;
+            }
+            .btn-sm {
+                padding: 5px 8px;
+                font-size: 0.7rem;
+            }
+            .app-header {
+                padding: 12px 14px;
+                border-radius: 12px;
+            }
+            .app-logo {
+                font-size: 1.1rem;
+                gap: 8px;
+            }
+            .app-logo .logo-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 1rem;
+                border-radius: 8px;
+            }
+            .upload-area {
+                padding: 24px 16px;
+                border-radius: 14px;
+            }
+            .upload-icon {
+                font-size: 2.5rem;
+            }
+            .upload-title {
+                font-size: 1rem;
+            }
+            .image-info-card.visible {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .info-details {
+                gap: 8px;
+            }
+            .image-thumb {
+                width: 52px;
+                height: 52px;
+                border-radius: 8px;
+            }
+            #toast-container {
+                top: 10px;
+                right: 10px;
+                max-width: calc(100% - 20px);
+            }
+            .toast {
+                padding: 10px 14px;
+                font-size: 0.8rem;
+                border-radius: 8px;
+            }
+        }
+        @media (max-width: 480px) {
+            .sizes-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .size-card {
+                padding: 8px;
+                gap: 4px;
+            }
+            .size-preview-wrapper {
+                width: 40px;
+                height: 40px;
+                border-radius: 6px;
+            }
+            .btn-xs {
+                padding: 3px 7px;
+                font-size: 0.65rem;
+            }
+            .size-label {
+                font-size: 0.7rem;
+            }
+            .action-bar {
+                gap: 6px;
+            }
+            .action-bar .btn {
+                font-size: 0.75rem;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar -->
+    <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header" role="banner">
+            <div class="app-logo">
+                <div class="logo-icon" aria-hidden="true">🖼</div>
+                <span>Image To ICO Pro</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary btn-sm" id="btn-clear-all" aria-label="Clear all images" title="Clear All">
+                    🗑 <span class="btn-text">Clear All</span>
+                </button>
+                <button class="btn btn-primary btn-sm" id="btn-convert-all" aria-label="Convert all images" title="Convert All">
+                    ⚡ <span class="btn-text">Convert All</span>
+                </button>
+                <button class="btn btn-success btn-sm" id="btn-download-all-zip" aria-label="Download all sizes as ZIP" title="Download All ZIP">
+                    📦 <span class="btn-text">Download All ZIP</span>
+                </button>
+                <div class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Toggle dark/light theme" tabindex="0" title="Toggle Theme">
+                    <span class="toggle-icon icon-sun" aria-hidden="true">☀️</span>
+                    <span class="toggle-icon icon-moon" aria-hidden="true">🌙</span>
+                    <div class="toggle-knob" aria-hidden="true"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section" aria-label="Image upload area">
+            <div class="upload-area" id="upload-area" role="button" tabindex="0" aria-label="Drag and drop images here or click to browse. Supports PNG, JPG, JPEG, WEBP.">
+                <span class="upload-icon" aria-hidden="true">📁</span>
+                <div class="upload-title">Drag & Drop Images Here</div>
+                <div class="upload-subtitle">or click to browse files</div>
+                <div class="upload-formats">
+                    <span class="format-tag">PNG</span>
+                    <span class="format-tag">JPG</span>
+                    <span class="format-tag">JPEG</span>
+                    <span class="format-tag">WEBP</span>
+                </div>
+            </div>
+            <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple aria-label="Select image files">
+        </section>
+
+        <!-- Batch Image List -->
+        <section class="image-list-section" id="image-list-section" aria-label="Uploaded images list">
+            <div class="batch-count" id="batch-count"></div>
+            <div class="image-list-scroll" id="image-list-scroll" role="list" aria-label="Image thumbnails"></div>
+        </section>
+
+        <!-- Image Info Card -->
+        <div class="image-info-card" id="image-info-card" aria-label="Image information">
+            <img class="info-preview-img" id="info-preview-img" src="" alt="Selected image preview" />
+            <div class="info-details" id="info-details"></div>
+            <div class="info-actions">
+                <button class="btn btn-secondary btn-sm" id="btn-copy-info" aria-label="Copy image information">
+                    📋 Copy Info
+                </button>
+            </div>
+        </div>
+
+        <!-- Sizes Grid -->
+        <section class="sizes-section" id="sizes-section" aria-label="Generated icon sizes">
+            <div class="sizes-section-title">📐 Generated Sizes</div>
+            <div class="sizes-grid" id="sizes-grid" role="list"></div>
+        </section>
+
+        <!-- Empty State -->
+        <div class="empty-state visible" id="empty-state" aria-label="No images uploaded">
+            <span class="empty-state-icon" aria-hidden="true">🎯</span>
+            <p>Upload an image to generate ICO and PNG icons in multiple sizes</p>
+            <p style="font-size:0.8rem;margin-top:4px;">Sizes: 16×16, 24×24, 32×32, 48×48, 64×64, 128×128, 256×256, 512×512, 1024×1024</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== CONSTANTS ====================
+            const SIZES = [16, 24, 32, 48, 64, 128, 256, 512, 1024];
+            const SUPPORTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+            const SUPPORTED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp'];
+
+            // ==================== DOM REFERENCES ====================
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+            const imageListSection = document.getElementById('image-list-section');
+            const imageListScroll = document.getElementById('image-list-scroll');
+            const batchCount = document.getElementById('batch-count');
+            const imageInfoCard = document.getElementById('image-info-card');
+            const infoPreviewImg = document.getElementById('info-preview-img');
+            const infoDetails = document.getElementById('info-details');
+            const sizesSection = document.getElementById('sizes-section');
+            const sizesGrid = document.getElementById('sizes-grid');
+            const emptyState = document.getElementById('empty-state');
+            const progressBarContainer = document.getElementById('progress-bar-container');
+            const progressBar = document.getElementById('progress-bar');
+            const toastContainer = document.getElementById('toast-container');
+            const themeToggle = document.getElementById('theme-toggle');
+            const btnClearAll = document.getElementById('btn-clear-all');
+            const btnConvertAll = document.getElementById('btn-convert-all');
+            const btnDownloadAllZip = document.getElementById('btn-download-all-zip');
+            const btnCopyInfo = document.getElementById('btn-copy-info');
+
+            // ==================== STATE ====================
+            const state = {
+                images: [], // { id, file, name, size, width, height, format, dataUrl, processed }
+                selectedImageId: null,
+                generatedData: {}, // { imageId: { size: { pngBlob, icoBlob, dataUrl } } }
+                isProcessing: false,
+                totalProgressSteps: 0,
+                completedProgressSteps: 0,
+            };
+
+            // ==================== UTILITY FUNCTIONS ====================
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / 1048576).toFixed(2) + ' MB';
+            }
+
+            function sanitizeFilename(name) {
+                return name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_{2,}/g, '_');
+            }
+
+            function getBaseName(filename) {
+                const dotIndex = filename.lastIndexOf('.');
+                return dotIndex > 0 ? filename.substring(0, dotIndex) : filename;
+            }
+
+            function generateId() {
+                return 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            function showToast(message, type = 'info', duration = 3500) {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                const icons = { success: '✓', error: '✕', warning: '!', info: 'i' };
+                toast.innerHTML = `
+                    <span class="toast-icon">${icons[type] || 'i'}</span>
+                    <span>${message}</span>
+                `;
+                toastContainer.appendChild(toast);
+                const remove = () => {
+                    if (toast.parentNode) {
+                        toast.classList.add('removing');
+                        setTimeout(() => {
+                            if (toast.parentNode) toast.remove();
+                        }, 350);
+                    }
+                };
+                const timer = setTimeout(remove, duration);
+                toast.addEventListener('click', () => {
+                    clearTimeout(timer);
+                    remove();
+                });
+                // Limit toasts
+                const toasts = toastContainer.querySelectorAll('.toast');
+                if (toasts.length > 5) {
+                    const oldest = toasts[0];
+                    oldest.classList.add('removing');
+                    setTimeout(() => { if (oldest.parentNode) oldest.remove(); }, 350);
+                }
+            }
+
+            function setProgress(percent) {
+                if (percent <= 0) {
+                    progressBarContainer.classList.remove('active');
+                    progressBar.style.width = '0%';
+                } else if (percent >= 100) {
+                    progressBar.style.width = '100%';
+                    setTimeout(() => {
+                        progressBarContainer.classList.remove('active');
+                        progressBar.style.width = '0%';
+                    }, 400);
+                } else {
+                    progressBarContainer.classList.add('active');
+                    progressBar.style.width = Math.min(percent, 99) + '%';
+                }
+            }
+
+            async function updateProgress(increment = 0) {
+                state.completedProgressSteps += increment;
+                if (state.totalProgressSteps > 0) {
+                    const percent = Math.round((state.completedProgressSteps / state.totalProgressSteps) * 100);
+                    setProgress(percent);
+                }
+            }
+
+            function resetProgress() {
+                state.totalProgressSteps = 0;
+                state.completedProgressSteps = 0;
+                setProgress(0);
+            }
+
+            // ==================== IMAGE PROCESSING ====================
+            function loadImageFromFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => resolve({ img, dataUrl: e.target.result });
+                        img.onerror = () => reject(new Error('Failed to load image'));
+                        img.src = e.target.result;
+                    };
+                    reader.onerror = () => reject(new Error('Failed to read file'));
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function centerCropToSquare(img) {
+                const canvas = document.createElement('canvas');
+                const size = Math.min(img.width, img.height);
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const sx = (img.width - size) / 2;
+                const sy = (img.height - size) / 2;
+                ctx.drawImage(img, sx, sy, size, size, 0, 0, size, size);
+                return canvas;
+            }
+
+            function resizeImage(sourceCanvas, targetSize) {
+                const canvas = document.createElement('canvas');
+                canvas.width = targetSize;
+                canvas.height = targetSize;
+                const ctx = canvas.getContext('2d');
+                // Use high-quality scaling
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(sourceCanvas, 0, 0, targetSize, targetSize);
+                return canvas;
+            }
+
+            function canvasToBlob(canvas, type = 'image/png') {
+                return new Promise((resolve, reject) => {
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(blob);
+                        else reject(new Error('Failed to create blob'));
+                    }, type);
+                });
+            }
+
+            function canvasToDataURL(canvas, type = 'image/png') {
+                return canvas.toDataURL(type);
+            }
+
+            async function generateICO(pngBlob, size) {
+                const pngBuffer = await pngBlob.arrayBuffer();
+                const pngBytes = new Uint8Array(pngBuffer);
+                const headerSize = 6;
+                const entrySize = 16;
+                const totalHeaderSize = headerSize + entrySize;
+                const icoSize = totalHeaderSize + pngBytes.length;
+                const icoBuffer = new ArrayBuffer(icoSize);
+                const icoView = new DataView(icoBuffer);
+                const icoBytes = new Uint8Array(icoBuffer);
+
+                // ICO Header
+                icoView.setUint16(0, 0, true); // Reserved
+                icoView.setUint16(2, 1, true); // Type: ICO
+                icoView.setUint16(4, 1, true); // Count: 1 image
+
+                // Directory Entry
+                const entryWidth = size >= 256 ? 0 : size;
+                const entryHeight = size >= 256 ? 0 : size;
+                icoView.setUint8(6, entryWidth);
+                icoView.setUint8(7, entryHeight);
+                icoView.setUint8(8, 0); // Color palette count
+                icoView.setUint8(9, 0); // Reserved
+                icoView.setUint16(10, 1, true); // Color planes
+                icoView.setUint16(12, 32, true); // Bits per pixel
+                icoView.setUint32(14, pngBytes.length, true); // Image size
+                icoView.setUint32(18, totalHeaderSize, true); // Image offset
+
+                // Copy PNG data
+                icoBytes.set(pngBytes, totalHeaderSize);
+
+                return new Blob([icoBuffer], { type: 'image/x-icon' });
+            }
+
+            async function processImage(imageObj) {
+                const { img } = imageObj;
+                const croppedCanvas = centerCropToSquare(img);
+                const generatedSizes = {};
+
+                for (const size of SIZES) {
+                    const resizedCanvas = resizeImage(croppedCanvas, size);
+                    const pngBlob = await canvasToBlob(resizedCanvas, 'image/png');
+                    const icoBlob = await generateICO(pngBlob, size);
+                    const dataUrl = canvasToDataURL(resizedCanvas, 'image/png');
+                    generatedSizes[size] = { pngBlob, icoBlob, dataUrl };
+                }
+
+                return generatedSizes;
+            }
+
+            // ==================== FILE HANDLING ====================
+            function isValidFile(file) {
+                if (SUPPORTED_TYPES.includes(file.type)) return true;
+                const ext = '.' + file.name.split('.').pop().toLowerCase();
+                return SUPPORTED_EXTENSIONS.includes(ext);
+            }
+
+            async function addImages(files) {
+                const validFiles = Array.from(files).filter(f => isValidFile(f));
+                if (validFiles.length === 0) {
+                    showToast('No valid image files selected. Supported: PNG, JPG, JPEG, WEBP', 'warning');
+                    return;
+                }
+                if (validFiles.length < files.length) {
+                    showToast(`${files.length - validFiles.length} file(s) skipped (unsupported format)`, 'warning');
+                }
+
+                const newImages = [];
+                for (const file of validFiles) {
+                    try {
+                        const { img, dataUrl } = await loadImageFromFile(file);
+                        const imageObj = {
+                            id: generateId(),
+                            file,
+                            name: file.name,
+                            size: file.size,
+                            width: img.width,
+                            height: img.height,
+                            format: file.type || ('image/' + file.name.split('.').pop().toLowerCase()),
+                            dataUrl,
+                            processed: false,
+                        };
+                        newImages.push(imageObj);
+                    } catch (err) {
+                        showToast(`Failed to load: ${file.name}`, 'error');
+                        console.error('Load error:', err);
+                    }
+                }
+
+                if (newImages.length > 0) {
+                    state.images.push(...newImages);
+                    if (state.selectedImageId === null || !state.images.find(im => im.id === state
+                            .selectedImageId)) {
+                        state.selectedImageId = newImages[0].id;
+                    }
+                    showToast(`Added ${newImages.length} image(s)`, 'success');
+                    renderAll();
+                }
+            }
+
+            function removeImage(imageId) {
+                const index = state.images.findIndex(im => im.id === imageId);
+                if (index >= 0) {
+                    state.images.splice(index, 1);
+                    delete state.generatedData[imageId];
+                    if (state.selectedImageId === imageId) {
+                        state.selectedImageId = state.images.length > 0 ? state.images[0].id : null;
+                    }
+                    renderAll();
+                    showToast('Image removed', 'info');
+                }
+            }
+
+            function clearAllImages() {
+                if (state.images.length === 0) return;
+                if (state.isProcessing) {
+                    showToast('Please wait for processing to complete', 'warning');
+                    return;
+                }
+                state.images = [];
+                state.selectedImageId = null;
+                state.generatedData = {};
+                resetProgress();
+                renderAll();
+                showToast('All images cleared', 'info');
+            }
+
+            function selectImage(imageId) {
+                if (state.selectedImageId !== imageId) {
+                    state.selectedImageId = imageId;
+                    renderAll();
+                }
+            }
+
+            function getSelectedImage() {
+                return state.images.find(im => im.id === state.selectedImageId) || null;
+            }
+
+            // ==================== RENDER ====================
+            function renderImageList() {
+                if (state.images.length <= 1) {
+                    imageListSection.classList.remove('visible');
+                } else {
+                    imageListSection.classList.add('visible');
+                    batchCount.textContent = `${state.images.length} images uploaded (click to select)`;
+                    imageListScroll.innerHTML = state.images.map(im => `
+                        <div class="image-thumb ${im.id === state.selectedImageId ? 'active' : ''}"
+                             role="listitem"
+                             tabindex="0"
+                             aria-label="${im.name}${im.id === state.selectedImageId ? ' (selected)' : ''}"
+                             data-image-id="${im.id}"
+                             title="${im.name}">
+                            <img src="${im.dataUrl}" alt="${im.name}" loading="lazy" />
+                            <button class="thumb-remove" data-remove-id="${im.id}" aria-label="Remove ${im.name}" title="Remove">✕</button>
+                        </div>
+                    `).join('');
+
+                    // Event delegation for thumbnails
+                    imageListScroll.querySelectorAll('.image-thumb').forEach(thumb => {
+                        thumb.addEventListener('click', (e) => {
+                            if (e.target.classList.contains('thumb-remove')) return;
+                            const id = thumb.dataset.imageId;
+                            if (id) selectImage(id);
+                        });
+                        thumb.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                const id = thumb.dataset.imageId;
+                                if (id) selectImage(id);
+                            }
+                        });
+                    });
+                    imageListScroll.querySelectorAll('.thumb-remove').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const id = btn.dataset.removeId;
+                            if (id) removeImage(id);
+                        });
+                    });
+                }
+            }
+
+            function renderImageInfo() {
+                const image = getSelectedImage();
+                if (!image) {
+                    imageInfoCard.classList.remove('visible');
+                    return;
+                }
+                imageInfoCard.classList.add('visible');
+                infoPreviewImg.src = image.dataUrl;
+                infoPreviewImg.alt = image.name;
+                infoDetails.innerHTML = `
+                    <div class="info-item">
+                        <span class="info-label">File Name</span>
+                        <span class="info-value" title="${image.name}">${image.name}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Size</span>
+                        <span class="info-value">${formatFileSize(image.size)}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Dimensions</span>
+                        <span class="info-value">${image.width} × ${image.height}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Format</span>
+                        <span class="info-value">${image.format.replace('image/', '').toUpperCase()}</span>
+                    </div>
+                `;
+            }
+
+            function renderSizesGrid() {
+                const image = getSelectedImage();
+                if (!image) {
+                    sizesSection.classList.remove('visible');
+                    emptyState.classList.add('visible');
+                    return;
+                }
+                const generated = state.generatedData[image.id];
+                if (!generated) {
+                    sizesSection.classList.remove('visible');
+                    emptyState.classList.add('visible');
+                    if (image.processed === false && !state.isProcessing) {
+                        // Auto-generate if not yet processed
+                        generateForImage(image.id);
+                    }
+                    return;
+                }
+                sizesSection.classList.add('visible');
+                emptyState.classList.remove('visible');
+                sizesGrid.innerHTML = SIZES.map(size => {
+                    const data = generated[size];
+                    const sizeLabel = `${size}×${size}`;
+                    return `
+                        <div class="size-card" role="listitem" aria-label="${sizeLabel} icon">
+                            <span class="size-label">${sizeLabel}</span>
+                            <div class="size-preview-wrapper checkerboard">
+                                <img src="${data.dataUrl}" alt="${sizeLabel} preview" loading="lazy" width="${Math.min(size, 80)}" height="${Math.min(size, 80)}" />
+                            </div>
+                            <div class="size-card-buttons">
+                                <button class="btn btn-secondary btn-xs download-png-btn"
+                                        data-image-id="${image.id}"
+                                        data-size="${size}"
+                                        aria-label="Download ${sizeLabel} PNG">
+                                    📥 PNG
+                                </button>
+                                <button class="btn btn-primary btn-xs download-ico-btn"
+                                        data-image-id="${image.id}"
+                                        data-size="${size}"
+                                        aria-label="Download ${sizeLabel} ICO">
+                                    🎯 ICO
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Attach download handlers
+                sizesGrid.querySelectorAll('.download-png-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const imgId = btn.dataset.imageId;
+                        const size = parseInt(btn.dataset.size);
+                        downloadPNG(imgId, size);
+                    });
+                });
+                sizesGrid.querySelectorAll('.download-ico-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const imgId = btn.dataset.imageId;
+                        const size = parseInt(btn.dataset.size);
+                        downloadICO(imgId, size);
+                    });
+                });
+            }
+
+            function renderAll() {
+                renderImageList();
+                renderImageInfo();
+                renderSizesGrid();
+                updateButtonStates();
+            }
+
+            function updateButtonStates() {
+                const hasImages = state.images.length > 0;
+                const hasGenerated = Object.keys(state.generatedData).length > 0;
+                btnConvertAll.disabled = !hasImages || state.isProcessing;
+                btnDownloadAllZip.disabled = !hasGenerated || state.isProcessing;
+                btnClearAll.disabled = !hasImages || state.isProcessing;
+                btnCopyInfo.disabled = !getSelectedImage();
+            }
+
+            // ==================== GENERATION ====================
+            async function generateForImage(imageId) {
+                const image = state.images.find(im => im.id === imageId);
+                if (!image) return;
+                if (state.generatedData[imageId]) return; // Already generated
+
+                image.processed = true;
+                try {
+                    const generated = await processImage({ img: await loadImageFromFile(image.file).then(r => r
+                            .img), dataUrl: image.dataUrl });
+                    state.generatedData[imageId] = generated;
+                    await updateProgress(1);
+                } catch (err) {
+                    console.error('Generation error:', err);
+                    image.processed = false;
+                    showToast(`Failed to process: ${image.name}`, 'error');
+                }
+                renderSizesGrid();
+                updateButtonStates();
+            }
+
+            async function convertAllImages() {
+                if (state.isProcessing) return;
+                if (state.images.length === 0) {
+                    showToast('No images to convert', 'warning');
+                    return;
+                }
+
+                state.isProcessing = true;
+                const unprocessed = state.images.filter(im => !state.generatedData[im.id]);
+                state.totalProgressSteps = unprocessed.length;
+                state.completedProgressSteps = 0;
+                setProgress(0);
+                updateButtonStates();
+
+                showToast(`Converting ${unprocessed.length} image(s)...`, 'info');
+
+                const promises = unprocessed.map(im => generateForImage(im.id));
+                await Promise.allSettled(promises);
+
+                state.isProcessing = false;
+                setProgress(100);
+                updateButtonStates();
+                const successCount = Object.keys(state.generatedData).length;
+                showToast(`Conversion complete! ${successCount}/${state.images.length} images processed.`,
+                'success');
+                resetProgress();
+            }
+
+            // ==================== DOWNLOADS ====================
+            function downloadBlob(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            function downloadPNG(imageId, size) {
+                const data = state.generatedData[imageId];
+                if (!data || !data[size]) {
+                    showToast('Please convert the image first', 'warning');
+                    return;
+                }
+                const image = state.images.find(im => im.id === imageId);
+                const baseName = image ? sanitizeFilename(getBaseName(image.name)) : 'icon';
+                const filename = `${baseName}_${size}x${size}.png`;
+                downloadBlob(data[size].pngBlob, filename);
+                showToast(`Downloaded: ${filename}`, 'success');
+            }
+
+            function downloadICO(imageId, size) {
+                const data = state.generatedData[imageId];
+                if (!data || !data[size]) {
+                    showToast('Please convert the image first', 'warning');
+                    return;
+                }
+                const image = state.images.find(im => im.id === imageId);
+                const baseName = image ? sanitizeFilename(getBaseName(image.name)) : 'icon';
+                const filename = `${baseName}_${size}x${size}.ico`;
+                downloadBlob(data[size].icoBlob, filename);
+                showToast(`Downloaded: ${filename}`, 'success');
+            }
+
+            async function downloadAllAsZip() {
+                if (state.isProcessing) {
+                    showToast('Please wait for processing to complete', 'warning');
+                    return;
+                }
+                const allImageIds = Object.keys(state.generatedData);
+                if (allImageIds.length === 0) {
+                    showToast('No converted images to download. Please convert first.', 'warning');
+                    return;
+                }
+
+                if (typeof JSZip === 'undefined') {
+                    showToast('JSZip library not loaded. Please check your internet connection and reload.',
+                        'error');
+                    return;
+                }
+
+                setProgress(10);
+                showToast('Creating ZIP file...', 'info');
+
+                try {
+                    const zip = new JSZip();
+                    let totalFiles = 0;
+
+                    for (const imageId of allImageIds) {
+                        const image = state.images.find(im => im.id === imageId);
+                        const baseName = image ? sanitizeFilename(getBaseName(image.name)) : 'icon_' + imageId
+                            .substr(0, 8);
+                        const data = state.generatedData[imageId];
+                        const folderName = state.images.length > 1 ? baseName + '/' : '';
+
+                        for (const size of SIZES) {
+                            if (data[size]) {
+                                zip.file(`${folderName}${size}.png`, data[size].pngBlob);
+                                zip.file(`${folderName}${size}.ico`, data[size].icoBlob);
+                                totalFiles += 2;
+                            }
+                        }
+                    }
+
+                    setProgress(50);
+                    const zipBlob = await zip.generateAsync({
+                        type: 'blob',
+                        compression: 'DEFLATE',
+                        compressionOptions: { level: 6 },
+                    }, (metadata) => {
+                        const pct = 50 + Math.round((metadata.percent || 0) * 0.5);
+                        setProgress(pct);
+                    });
+
+                    setProgress(100);
+                    const zipFilename = state.images.length === 1 ?
+                        sanitizeFilename(getBaseName(state.images[0].name)) + '_icons.zip' :
+                        'all_icons.zip';
+                    downloadBlob(zipBlob, zipFilename);
+                    showToast(`ZIP downloaded! ${totalFiles} files included.`, 'success');
+                    setTimeout(() => resetProgress(), 500);
+                } catch (err) {
+                    console.error('ZIP error:', err);
+                    showToast('Failed to create ZIP file', 'error');
+                    resetProgress();
+                }
+            }
+
+            // ==================== COPY INFO ====================
+            function copyImageInfo() {
+                const image = getSelectedImage();
+                if (!image) {
+                    showToast('No image selected', 'warning');
+                    return;
+                }
+                const info = [
+                    `File Name: ${image.name}`,
+                    `File Size: ${formatFileSize(image.size)}`,
+                    `Dimensions: ${image.width} × ${image.height}`,
+                    `Format: ${image.format.replace('image/', '').toUpperCase()}`,
+                    `Generated Sizes: ${SIZES.map(s => s + '×' + s).join(', ')}`,
+                ].join('\n');
+
+                navigator.clipboard.writeText(info).then(() => {
+                    showToast('Image info copied to clipboard!', 'success');
+                }).catch(() => {
+                    showToast('Failed to copy to clipboard', 'error');
+                });
+            }
+
+            // ==================== THEME ====================
+            function getTheme() {
+                return document.documentElement.getAttribute('data-theme') || 'dark';
+            }
+
+            function setTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                themeToggle.setAttribute('aria-checked', theme === 'light' ? 'true' : 'false');
+                try {
+                    localStorage.setItem('image-to-ico-pro-theme', theme);
+                } catch (e) { /* ignore */ }
+            }
+
+            function toggleTheme() {
+                const current = getTheme();
+                const next = current === 'dark' ? 'light' : 'dark';
+                setTheme(next);
+                showToast(`Switched to ${next} theme`, 'info', 2000);
+            }
+
+            function initTheme() {
+                let saved;
+                try {
+                    saved = localStorage.getItem('image-to-ico-pro-theme');
+                } catch (e) { /* ignore */ }
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = saved || (prefersDark ? 'dark' : 'light');
+                setTheme(theme);
+            }
+
+            // ==================== EVENT LISTENERS ====================
+            // Upload area click
+            uploadArea.addEventListener('click', () => {
+                if (!state.isProcessing) fileInput.click();
+            });
+            uploadArea.addEventListener('keydown', (e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && !state.isProcessing) {
+                    e.preventDefault();
+                    fileInput.click();
+                }
+            });
+
+            // File input change
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    addImages(e.target.files);
+                    fileInput.value = '';
+                }
+            });
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.add('drag-over');
+            });
+            uploadArea.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.add('drag-over');
+            });
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!uploadArea.contains(e.relatedTarget)) {
+                    uploadArea.classList.remove('drag-over');
+                }
+            });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.remove('drag-over');
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    addImages(e.dataTransfer.files);
+                }
+            });
+
+            // Global drag events for visual feedback
+            document.addEventListener('dragover', (e) => {
+                if (e.target === document.body || e.target === document.documentElement) {
+                    // Only if dragging files over the body
+                }
+            });
+            document.addEventListener('drop', (e) => {
+                // Prevent default on body to avoid opening files in browser
+                if (e.target === document.body || e.target === document.documentElement) {
+                    e.preventDefault();
+                }
+            });
+            document.body.addEventListener('dragover', (e) => {
+                if (!uploadArea.contains(e.target) && e.dataTransfer.types.includes('Files')) {
+                    e.preventDefault();
+                }
+            });
+            document.body.addEventListener('drop', (e) => {
+                if (!uploadArea.contains(e.target) && e.dataTransfer.types.includes('Files')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+
+            // Buttons
+            btnConvertAll.addEventListener('click', convertAllImages);
+            btnDownloadAllZip.addEventListener('click', downloadAllAsZip);
+            btnClearAll.addEventListener('click', clearAllImages);
+            btnCopyInfo.addEventListener('click', copyImageInfo);
+            themeToggle.addEventListener('click', toggleTheme);
+            themeToggle.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleTheme();
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Ctrl+O or Ctrl+Shift+O to open file dialog
+                if ((e.ctrlKey || e.metaKey) && e.key === 'o' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!state.isProcessing) fileInput.click();
+                }
+                // Escape to clear selection
+                if (e.key === 'Escape' && state.images.length > 0 && !state.isProcessing) {
+                    // Deselect only, don't clear
+                    if (state.selectedImageId && state.images.length > 1) {
+                        state.selectedImageId = null;
+                        renderAll();
+                        showToast('Selection cleared', 'info', 1500);
+                    }
+                }
+            });
+
+            // ==================== INITIALIZATION ====================
+            function init() {
+                initTheme();
+                updateButtonStates();
+                renderAll();
+                // Pre-check JSZip
+                if (typeof JSZip === 'undefined') {
+                    console.warn('JSZip not loaded. ZIP download will not work until loaded.');
+                    // Retry detection
+                    let checkCount = 0;
+                    const checkInterval = setInterval(() => {
+                        if (typeof JSZip !== 'undefined') {
+                            clearInterval(checkInterval);
+                            updateButtonStates();
+                        }
+                        checkCount++;
+                        if (checkCount > 30) clearInterval(checkInterval);
+                    }, 1000);
+                }
+            }
+
+            init();
+            console.log('✅ Image To ICO Pro initialized successfully');
+            console.log('   Supported: PNG, JPG, JPEG, WEBP');
+            console.log('   Sizes:', SIZES.map(s => s + '×' + s).join(', '));
+            console.log('   Features: Drag & Drop, Batch Mode, ICO Generation, ZIP Download, Theme Toggle');
+        })();
+    </script>
+</body>
+</html>
